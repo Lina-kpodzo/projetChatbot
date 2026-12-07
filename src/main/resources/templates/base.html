@@ -2,36 +2,26 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="fr" th:fragment="base(content, titre, activePage)">
 <head>
     <meta charset="UTF-8">
-     <title th:text="${titre} ?: 'TodoApp'">TodoApp</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titre} ?: 'Assistant IA'">Assistant IA</title>
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.ico}">
-
-    <!-- Bootstrap + Bootstrap Icons -->
     <link rel="stylesheet" th:href="@{/vendor/css/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-
-    <!-- Feuille de style de l'application -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body class="d-flex flex-column min-vh-100">
 
-<!-- header -->
-<header th:replace="~{fragments/header :: header(${activePage})}"></header>
+<div class="d-flex flex-grow-1">
+    <!-- Menu latéral : nouvelle conversation + historique -->
+    <div th:replace="~{fragments/header :: header(${activePage})}"></div>
 
-<!-- Contenu principal -->
-<main class="container flex-grow-1">
     <!-- Contenu spécifique des pages -->
-    <div th:replace="${content}"></div>
-</main>
+    <th:block th:replace="${content}"></th:block>
+</div>
 
-<!-- Footer -->
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 
-<!-- JS Bootstrap -->
 <script th:src="@{/vendor/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>
-

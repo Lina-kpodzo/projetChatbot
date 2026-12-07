@@ -28,7 +28,7 @@ class ChatController(
         model.addAttribute("conversation", null)
         model.addAttribute("modeles", modeleIADAO.findAll())
         model.addAttribute("messages", emptyList<Message>())
-        model.addAttribute("conversations", conversationDAO.findAllByOrderByDateCreationDesc())
+        model.addAttribute("conversations", conversationDAO.findAllByOrderByDateDerniereModificationDesc())
         return "utilisateur/chat"
     }
 
@@ -85,7 +85,7 @@ class ChatController(
         val conversation = conversationDAO.findById(id)
             .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND) }
 
-        model.addAttribute("conversations", conversationDAO.findAllByOrderByDateCreationDesc())
+        model.addAttribute("conversations", conversationDAO.findAllByOrderByDateDerniereModificationDesc())
         model.addAttribute("conversation", conversation)
         model.addAttribute("messages", conversation.messages.sortedBy { it.dateCreation })
         return "utilisateur/chat"
