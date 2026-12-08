@@ -6,101 +6,102 @@
     <title>Assistant IA</title>
 </head>
 <body>
-<main class="chat-page flex-grow-1 d-flex flex-column">
-    <!-- Zone des messages -->
-    <section class="flex-grow-1 overflow-auto p-4">
-        <!-- Aucune conversation sélectionnée -->
-        <div th:if="${conversation == null}"
-             class="text-center mt-5">
-            <h2>Comment puis-je vous aider ?</h2>
-            <p class="text-muted">
-                Choisissez un modèle IA et posez votre question.
-            </p>
-        </div>
+<main class="chat-page">
 
-        <!-- Historique des messages -->
-        <div th:each="message : ${messages}"
-             class="mb-4">
-            <strong th:text="${message.typeMessage}"></strong>
-            <div class="message mt-2 message-content"
-                 th:text="${message.contenu}">
+    <!-- Zone des messages -->
+    <section class="chat-scroll" id="zoneMessages">
+        <div class="chat-inner">
+
+            <!-- Aucune conversation sélectionnée -->
+            <div th:if="${conversation == null}" class="hero">
+                <div class="orb" aria-hidden="true">IA</div>
+                <h2>Comment puis-je vous aider ?</h2>
+                <p>Choisissez un modèle, puis posez votre question.</p>
             </div>
+
+            <!-- Historique des messages -->
+            <div th:each="message : ${messages}"
+                 class="msg"
+                 th:classappend="${message.typeMessage.name() == 'UTILISATEUR'} ? 'msg-user' : 'msg-ia'">
+                <div class="msg-label"
+                     th:text="${message.typeMessage.name() == 'UTILISATEUR'} ? 'Vous' : (${conversation?.modeleIA?.nom} ?: 'Assistant')">
+                </div>
+                <div class="msg-bubble message-content"
+                     th:classappend="${#strings.startsWith(message.contenu, '⚠️')} ? 'erreur' : ''"
+                     th:text="${message.contenu}">
+                </div>
+            </div>
+
         </div>
     </section>
 
     <!-- Zone de saisie -->
-    <div class="border-top p-3">
-        <!-- Création d'une conversation (si aucune n'est ouverte) -->
-        <form id="formChat"
+    <div class="composer-wrap">
+
+        <!-- Création d'une conversation -->
+        <form id="formChat" class="composer"
               th:if="${conversation == null}"
               th:action="@{/conversations}"
               method="post">
-            <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-end gap-2">
+            <div class="composer-row">
                 <div class="model-select-wrapper">
-                    <!-- Choix du modèle IA -->
-                    <select name="idModele"
-                            class="form-select model-select"
-                            required>
-                        <option value="" disabled selected>
-                            Choisir un modèle IA
-                        </option>
+                    <select name="idModele" class="form-select model-select" required
+                            aria-label="Modèle IA">
+                        <option value="" disabled selected>Choisir un modèle IA</option>
                         <option th:each="modele : ${modeles}"
                                 th:value="${modele.id}"
-                                th:text="${modele.nom}">
-                        </option>
+                                th:text="${modele.nom}"></option>
                     </select>
                 </div>
                 <div class="flex-grow-1">
-                    <!-- Prompt -->
-                    <textarea name="prompt"
-                              class="form-control"
-                              rows="2"
-                              placeholder="Posez votre question..."
-                              required></textarea>
+                    <textarea name="prompt" class="form-control" rows="2"
+                              placeholder="Posez votre question..." required></textarea>
                 </div>
-                <div class="send-button-wrapper">
-                    <!-- Envoi -->
-                    <button class="btn btn-primary"
-                            type="submit">
-                        Envoyer
-                    </button>
-                </div>
+                <button class="btn-send" type="submit" aria-label="Envoyer">
+                    <i class="bi bi-send-fill"></i>
+                </button>
             </div>
         </form>
 
         <!-- Conversation existante -->
-        <form th:if="${conversation != null}"
+        <form id="formChatExistant" class="composer"
+              th:if="${conversation != null}"
               th:action="@{/conversations/{id}/messages(id=${conversation.id})}"
               method="post">
-            <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-end gap-2">
-                <!-- Modèle utilisé -->
-                <div class="model-current d-flex align-items-center gap-2">
-                    <img th:src="@{${conversation.modeleIA.cheminLogo}}"
-                         alt="Logo du modèle"
-                         width="28"
-                         height="28">
-                    <span th:text="${conversation.modeleIA.nom}"></span>
+            <div class="composer-row">
+                <div class="model-current">
+                    <img th:if="${conversation.modeleIA != null}"
+                         th:src="@{${conversation.modeleIA.cheminLogo}}"
+                         alt="" width="22" height="22"
+                         onerror="this.style.display='none'">
+                    <i class="bi bi-cpu"></i>
+                    <span th:text="${conversation.modeleIA?.nom}"></span>
                 </div>
-                <!-- Prompt -->
                 <div class="flex-grow-1">
-                    <textarea name="prompt"
-                              class="form-control"
-                              rows="2"
-                              placeholder="Écrivez votre message..."
-                              required></textarea>
+                    <textarea name="prompt" class="form-control" rows="2"
+                              placeholder="Écrivez votre message..." required></textarea>
                 </div>
-                <div class="send-button-wrapper">
-                    <!-- Envoi -->
-                    <button class="btn btn-primary"
-                            type="submit">
-                        Envoyer
-                    </button>
-                </div>
+                <button class="btn-send" type="submit" aria-label="Envoyer">
+                    <i class="bi bi-send-fill"></i>
+                </button>
             </div>
         </form>
     </div>
+
+    <script>
+        // Affiche le bas de la conversation
+        const zone = document.getElementById('zoneMessages');
+        zone.scrollTop = zone.scrollHeight;
+
+        // Évite le double envoi pendant que l'IA répond
+        document.querySelectorAll('.composer').forEach(f => {
+            f.addEventListener('submit', () => {
+                const b = f.querySelector('.btn-send');
+                b.disabled = true;
+                b.innerHTML = '<i class="bi bi-hourglass-split"></i>';
+            });
+        });
+    </script>
 </main>
 </body>
 </html>
-
-

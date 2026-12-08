@@ -1,65 +1,37 @@
 <div xmlns:th="http://www.thymeleaf.org">
-    <header th:fragment="header(activePage)"
-            class="bg-light border-bottom">
-        <div class="container d-flex align-items-center py-2">
-            <!-- Logo de l'application -->
-            <a th:href="@{/static}" class="me-4">
-                <img th:src="@{/images/favicon.ico}"
-                     alt="TodoApp"
-                     width="40"
-                     height="40">
-            </a>
-            <!-- Barre de navigation -->
-            <div th:replace="~{fragments/navbar :: navbar(${activePage})}"></div>
+    <div th:fragment="header(activePage)" class="sidebar-wrap">
 
-            <!-- Formulaire de sélection de l'utilisateur -->
-            <form th:action="@{/session/utilisateur}"
-                  method="post"
-                  class="ms-auto d-flex align-items-center gap-2">
-                <!-- Label associé à la liste des utilisateurs -->
-                <label for="utilisateurId" class="text-nowrap">
-                    <i class="bi bi-key-fill"></i>
-                    Utilisateur :
-                </label>
-                <!-- Liste de sélection des utilisateurs -->
-                <select id="utilisateurId"
-                        name="utilisateurId"
-                        class="form-select form-select-sm"
-                        onchange="this.form.requestSubmit()">
-
-                    <option value="" disabled
-                            th:selected="${utilisateurActif == null}">
-                        Choisir un utilisateur
-                    </option>
-
-                    <option th:each="utilisateur : ${utilisateurs}"
-                            th:value="${utilisateur.idUtilisateur}"
-                            th:text="${utilisateur.prenom + ' ' + utilisateur.nom}"
-                            th:selected="${utilisateurActif != null
-                                and utilisateur.idUtilisateur == utilisateurActif.idUtilisateur}">
-                    </option>
-                </select>
-            </form>
+        <!-- Barre du haut visible sur mobile uniquement -->
+        <div class="topbar">
+            <span class="brand mb-0"><i class="bi bi-cpu"></i> Assistant IA</span>
+            <button class="btn-menu" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#menuLateral"
+                    aria-controls="menuLateral" aria-expanded="false"
+                    aria-label="Afficher l'historique">
+                <i class="bi bi-list"></i>
+            </button>
         </div>
-    </header>
-</div>
 
-<div xmlns:th="http://www.thymeleaf.org">
-    <aside th:fragment="header(activePage)"
-           class="bg-dark text-white p-3 sidebar">
-        <!-- Nouvelle conversation -->
-        <a th:href="@{/}" class="btn btn-outline-light w-100 mb-4">
-            + Nouvelle conversation
-        </a>
+        <aside id="menuLateral" class="sidebar collapse d-md-flex">
+            <div class="brand d-none d-md-flex"><i class="bi bi-cpu"></i> Assistant IA</div>
 
-        <h6 class="text-secondary">Historique</h6>
-        <div class="list-group">
-            <a th:each="c : ${conversations}"
-               th:href="@{/conversations/{id}(id=${c.id})}"
-               th:text="${c.titre}"
-               class="list-group-item list-group-item-action"
-               th:classappend="${conversation != null and conversation.id == c.id} ? 'active' : ''">
+            <a th:href="@{/}" class="btn-new">
+                <i class="bi bi-plus-lg"></i> Nouvelle conversation
             </a>
-        </div>
-    </aside>
+
+            <h6 class="history-title">Historique</h6>
+            <nav class="history" aria-label="Historique des conversations">
+                <a th:each="c : ${conversations}"
+                   th:href="@{/conversations/{id}(id=${c.id})}"
+                   th:text="${c.titre}"
+                   th:title="${c.titre}"
+                   class="history-item"
+                   th:classappend="${conversation != null and conversation.id == c.id} ? 'active' : ''">
+                </a>
+                <div class="history-empty" th:if="${#lists.isEmpty(conversations)}">
+                    Aucune conversation pour l'instant.
+                </div>
+            </nav>
+        </aside>
+    </div>
 </div>

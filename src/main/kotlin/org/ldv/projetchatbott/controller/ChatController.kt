@@ -5,6 +5,7 @@ import org.ldv.projetchatbott.model.dao.MessageDAO
 import org.ldv.projetchatbott.model.dao.ModeleIADAO
 import org.ldv.projetchatbott.model.entity.Conversation
 import org.ldv.projetchatbott.model.entity.Message
+import org.ldv.projetchatbott.model.entity.ModeleIA
 import org.ldv.projetchatbott.model.entity.TypeMessage
 import org.ldv.projetchatbott.service.IAServiceFactory
 import org.springframework.http.HttpStatus
@@ -22,7 +23,6 @@ class ChatController(
     private val modeleIADAO: ModeleIADAO
 ) {
 
-    // Affichage de la page d'accueil (nouvelle conversation)
     @GetMapping("/")
     fun accueil(model: Model): String {
         model.addAttribute("conversation", null)
@@ -32,7 +32,6 @@ class ChatController(
         return "utilisateur/chat"
     }
 
-    // Création d'une nouvelle conversation et premier appel IA
     @PostMapping("/conversations")
     fun creerConversation(
         @RequestParam prompt: String,
@@ -41,47 +40,35 @@ class ChatController(
         val modele = modeleIADAO.findById(idModele)
             .orElseThrow { ResponseStatusException(HttpStatus.BAD_REQUEST, "Modèle IA introuvable") }
 
-        val conversation = Conversation(
-            titre = prompt.take(50),
-            dateCreation = LocalDateTime.now(),
-            modeleIA = modele
-        )
-        val conversationEnregistree = conversationDAO.save(conversation)
-
-        val messageUtilisateur = Message(
-            contenu = prompt,
-            dateCreation = LocalDateTime.now(),
-            typeMessage = TypeMessage.UTILISATEUR,
-            conversation = conversationEnregistree
-        )
-        messageDAO.save(messageUtilisateur)
-
-        try {
-            val iaService = iaServiceFactory.getService(modele)
-            val reponse = iaService.envoyerPrompt(prompt, modele)
-            val messageAssistant = Message(
-                contenu = reponse,
-                dateCreation = LocalDateTime.now(),
-                typeMessage = TypeMessage.ASSISTANT,
-                conversation = conversationEnregistree
+        val maintenant = LocalDateTime.now()
+        val conversation = conversationDAO.save(
+            Conversation(
+                titre = prompt.take(50),
+                dateCreation = maintenant,
+                dateDerniereModification = maintenant,
+                modeleIA = modele
             )
-            messageDAO.save(messageAssistant)
-        } catch (e: Exception) {
-            println("Erreur lors de l'appel au modèle ${modele.nom} : ${e.message}")
-        }
+        )
 
+        messageDAO.save(
+            Message(
+                contenu = prompt,
+                dateCreation = LocalDateTime.now(),
+                typeMessage = TypeMessage.UTILISATEUR,
+                conversation = conversation
+            )
+        )
 
-        conversationDAO.save(conversationEnregistree)
+        obtenirEtSauvegarderReponse(prompt, modele, conversation)
 
-        return "redirect:/conversations/${conversationEnregistree.id}"
+        conversation.dateDerniereModification = LocalDateTime.now()
+        conversationDAO.save(conversation)
+
+        return "redirect:/conversations/${conversation.id}"
     }
 
-    // Affichage d'une conversation existante
     @GetMapping("/conversations/{id}")
-    fun afficherConversation(
-        @PathVariable id: Long,
-        model: Model
-    ): String {
+    fun afficherConversation(@PathVariable id: Long, model: Model): String {
         val conversation = conversationDAO.findById(id)
             .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND) }
 
@@ -91,41 +78,47 @@ class ChatController(
         return "utilisateur/chat"
     }
 
-    // Envoi d'un message dans une conversation existante
     @PostMapping("/conversations/{id}/messages")
-    fun envoyerMessage(
-        @PathVariable id: Long,
-        @RequestParam prompt: String
-    ): String {
+    fun envoyerMessage(@PathVariable id: Long, @RequestParam prompt: String): String {
         val conversation = conversationDAO.findById(id)
             .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND) }
 
-        val messageUtilisateur = Message(
-            contenu = prompt,
-            dateCreation = LocalDateTime.now(),
-            typeMessage = TypeMessage.UTILISATEUR,
-            conversation = conversation
+        messageDAO.save(
+            Message(
+                contenu = prompt,
+                dateCreation = LocalDateTime.now(),
+                typeMessage = TypeMessage.UTILISATEUR,
+                conversation = conversation
+            )
         )
-        messageDAO.save(messageUtilisateur)
 
-        try {
-            val modele = conversation.modeleIA!!
-            val iaService = iaServiceFactory.getService(modele)
-            val reponse = iaService.envoyerPrompt(prompt, modele)
-            val messageAssistant = Message(
-                contenu = reponse,
+        val modele = conversation.modeleIA
+            ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Conversation sans modèle IA")
+        obtenirEtSauvegarderReponse(prompt, modele, conversation)
+
+        conversation.dateDerniereModification = LocalDateTime.now()
+        conversationDAO.save(conversation)
+
+        return "redirect:/conversations/$id"
+    }
+
+    // Appelle l'IA et enregistre la réponse. En cas d'échec, l'erreur est enregistrée
+    // comme message pour être visible dans la conversation.
+    private fun obtenirEtSauvegarderReponse(prompt: String, modele: ModeleIA, conversation: Conversation) {
+        val texte = try {
+            iaServiceFactory.getService(modele).envoyerPrompt(prompt, modele)
+        } catch (e: Exception) {
+            println("Erreur lors de l'appel au modèle ${modele.nom} : ${e.javaClass.simpleName} - ${e.message}")
+            e.printStackTrace()
+            "⚠️ Erreur lors de l'appel à ${modele.nom} : ${e.javaClass.simpleName} - ${e.message}"
+        }
+        messageDAO.save(
+            Message(
+                contenu = texte,
                 dateCreation = LocalDateTime.now(),
                 typeMessage = TypeMessage.ASSISTANT,
                 conversation = conversation
             )
-            messageDAO.save(messageAssistant)
-        } catch (e: Exception) {
-            println("Erreur lors de l'appel à ${conversation.modeleIA!!.nom} : ${e.message}")
-        }
-
-
-        conversationDAO.save(conversation)
-
-        return "redirect:/conversations/$id"
+        )
     }
 }

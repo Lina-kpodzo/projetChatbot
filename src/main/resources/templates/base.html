@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="fr" th:fragment="base(content, titre, activePage)">
+<html xmlns:th="http://www.thymeleaf.org" lang="fr" data-bs-theme="dark"
+      th:fragment="base(content, titre, activePage)">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,17 +11,14 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
-<body class="d-flex flex-column min-vh-100">
-
-<div class="d-flex flex-grow-1">
+<body>
+<div class="app">
     <!-- Menu latéral : nouvelle conversation + historique -->
     <div th:replace="~{fragments/header :: header(${activePage})}"></div>
 
     <!-- Contenu spécifique des pages -->
     <th:block th:replace="${content}"></th:block>
 </div>
-
-<footer th:replace="~{fragments/footer :: footer}"></footer>
 
 <script th:src="@{/vendor/js/bootstrap.bundle.min.js}"></script>
 </body>
