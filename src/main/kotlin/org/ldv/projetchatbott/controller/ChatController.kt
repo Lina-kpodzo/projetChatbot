@@ -3,6 +3,7 @@ package org.ldv.projetchatbott.controller
 import org.ldv.projetchatbott.model.dao.ConversationDAO
 import org.ldv.projetchatbott.model.dao.MessageDAO
 import org.ldv.projetchatbott.model.dao.ModeleIADAO
+import org.ldv.projetchatbott.model.dao.UtilisateurDao
 import org.ldv.projetchatbott.model.entity.Conversation
 import org.ldv.projetchatbott.model.entity.Message
 import org.ldv.projetchatbott.model.entity.ModeleIA
@@ -20,7 +21,8 @@ class ChatController(
     private val iaServiceFactory: IAServiceFactory,
     private val conversationDAO: ConversationDAO,
     private val messageDAO: MessageDAO,
-    private val modeleIADAO: ModeleIADAO
+    private val modeleIADAO: ModeleIADAO,
+    private val utilisateurDao: UtilisateurDao
 ) {
 
     @GetMapping("/")

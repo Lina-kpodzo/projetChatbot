@@ -28,3 +28,7 @@ class Conversation(
     var modeleIA: ModeleIA? = null
 ) {
 }
+
+@ManyToOne(optional = false)
+@JoinColumn(name = "utilisateur_id", nullable = false)
+var utilisateur: Utilisateur = Utilisateur()

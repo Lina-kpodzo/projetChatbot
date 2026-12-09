@@ -2,16 +2,24 @@ package org.ldv.projetchatbott.config
 
 import org.ldv.projetchatbott.model.dao.FourniseurIADAO
 import org.ldv.projetchatbott.model.dao.ModeleIADAO
+import org.ldv.projetchatbott.model.dao.RoleDao
+import org.ldv.projetchatbott.model.dao.UtilisateurDao
 import org.ldv.projetchatbott.model.entity.FourniseurIA
 import org.ldv.projetchatbott.model.entity.ModeleIA
+import org.ldv.projetchatbott.model.entity.Role
+import org.ldv.projetchatbott.model.entity.Utilisateur
 import org.springframework.boot.CommandLineRunner
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.security.crypto.password.PasswordEncoder
 
 @Configuration
 class DataInitializer(
     private val fourniseurIADAO: FourniseurIADAO,
-    private val modeleIADAO: ModeleIADAO
+    private val modeleIADAO: ModeleIADAO,
+    private val roleDao: RoleDao,
+    private val utilisateurDao: UtilisateurDao,
+    private val passwordEncoder: PasswordEncoder
 ) {
 
     @Bean
@@ -27,6 +35,7 @@ class DataInitializer(
                     description = "Fournisseur français de modèles d'intelligence artificielle."
                 )
             )
+
         val gemini = fourniseurIADAO.findAll()
             .firstOrNull { it.nom == "Gemini" }
             ?: fourniseurIADAO.save(
@@ -46,7 +55,6 @@ class DataInitializer(
                 cheminLogo = "/images/gemini.png",
                 fourniseurIA = gemini
             ),
-
             ModeleIA(
                 nom = "gemini-3.5-flash-lite",
                 urlAPI = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
@@ -61,7 +69,6 @@ class DataInitializer(
                 cheminLogo = "/images/mistral.png",
                 fourniseurIA = mistral
             ),
-
             ModeleIA(
                 nom = "mistral-medium-latest",
                 urlAPI = "https://api.mistral.ai/v1/chat/completions",
@@ -79,6 +86,38 @@ class DataInitializer(
             if (!existe) {
                 modeleIADAO.save(modele)
             }
+        }
+
+        // Les rôles
+        val roles = roleDao.findAll()
+        if (roles.isEmpty()) {
+            roleDao.save(Role(nom = "Utilisateur", nomLogique = "ROLE_USER"))
+            roleDao.save(Role(nom = "Administrateur", nomLogique = "ROLE_ADMIN"))
+        }
+        val roleAdmin = roleDao.findAll().first { it.nomLogique == "ROLE_ADMIN" }
+        val roleUser = roleDao.findAll().first { it.nomLogique == "ROLE_USER" }
+
+        // Les utilisateurs
+        val utilisateurs = utilisateurDao.findAll()
+        if (utilisateurs.isEmpty()) {
+            utilisateurDao.save(
+                Utilisateur(
+                    prenom = "Timothée",
+                    nom = "Moulin",
+                    email = "admin@email.com",
+                    motDePasse = passwordEncoder.encode("admin123") ?: "",
+                    role = roleAdmin
+                )
+            )
+            utilisateurDao.save(
+                Utilisateur(
+                    prenom = "Doli",
+                    nom = "Prane",
+                    email = "doli.prane@email.com",
+                    motDePasse = passwordEncoder.encode("user123") ?: "",
+                    role = roleUser
+                )
+            )
         }
     }
 }
