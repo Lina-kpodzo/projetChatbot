@@ -1,5 +1,6 @@
 package org.ldv.projetchatbott.controller
 
+import org.apache.tomcat.util.net.openssl.ciphers.Authentication
 import org.ldv.projetchatbott.model.dao.ConversationDAO
 import org.ldv.projetchatbott.model.dao.MessageDAO
 import org.ldv.projetchatbott.model.dao.ModeleIADAO
@@ -8,8 +9,10 @@ import org.ldv.projetchatbott.model.entity.Conversation
 import org.ldv.projetchatbott.model.entity.Message
 import org.ldv.projetchatbott.model.entity.ModeleIA
 import org.ldv.projetchatbott.model.entity.TypeMessage
+import org.ldv.projetchatbott.model.entity.Utilisateur
 import org.ldv.projetchatbott.service.IAServiceFactory
 import org.springframework.http.HttpStatus
+import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.*
@@ -122,5 +125,10 @@ class ChatController(
                 conversation = conversation
             )
         )
+    }
+    fun getUtilisateurConnecte(authentication: Authentication): Utilisateur {
+        val email = authentication.name
+        return utilisateurDao.findByEmailIgnoreCase(email)
+            ?: throw UsernameNotFoundException("Utilisateur introuvable")
     }
 }
