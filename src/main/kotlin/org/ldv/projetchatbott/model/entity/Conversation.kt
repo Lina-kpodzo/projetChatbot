@@ -25,10 +25,10 @@ class Conversation(
     // Association ManyToOne vers le modèle d'IA
     @ManyToOne
     @JoinColumn(name = "modele_ia_id")
-    var modeleIA: ModeleIA? = null
+    var modeleIA: ModeleIA? = null,
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "utilisateur_id", nullable = false)
+    var utilisateur: Utilisateur
 ) {
 }
-
-@ManyToOne(optional = false)
-@JoinColumn(name = "utilisateur_id", nullable = false)
-var utilisateur: Utilisateur = Utilisateur()

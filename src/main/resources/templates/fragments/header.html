@@ -32,6 +32,11 @@
                     Aucune conversation pour l'instant.
                 </div>
             </nav>
+            <div th:if="${utilisateur != null}">
+                <span th:text="${utilisateur.prenom + ' ' + utilisateur.nom}">Anonyme</span>
+                <br>
+                <small th:text="${utilisateur.role.nom}">Visiteur</small>
+            </div>
         </aside>
     </div>
 </div>

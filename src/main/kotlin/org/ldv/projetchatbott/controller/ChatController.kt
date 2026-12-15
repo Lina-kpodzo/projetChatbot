@@ -1,6 +1,6 @@
 package org.ldv.projetchatbott.controller
 
-import org.apache.tomcat.util.net.openssl.ciphers.Authentication
+import org.springframework.security.core.Authentication
 import org.ldv.projetchatbott.model.dao.ConversationDAO
 import org.ldv.projetchatbott.model.dao.MessageDAO
 import org.ldv.projetchatbott.model.dao.ModeleIADAO
@@ -29,19 +29,25 @@ class ChatController(
 ) {
 
     @GetMapping("/")
-    fun accueil(model: Model): String {
+    fun accueil(model: Model, authentication: Authentication): String {
+        val utilisateur = getUtilisateurConnecte(authentication)
+        model.addAttribute("utilisateur", utilisateur)
         model.addAttribute("conversation", null)
         model.addAttribute("modeles", modeleIADAO.findAll())
         model.addAttribute("messages", emptyList<Message>())
-        model.addAttribute("conversations", conversationDAO.findAllByOrderByDateDerniereModificationDesc())
+        model.addAttribute("conversations",
+            conversationDAO.findAllByUtilisateurOrderByDateDerniereModificationDesc(utilisateur))
         return "utilisateur/chat"
     }
 
     @PostMapping("/conversations")
     fun creerConversation(
         @RequestParam prompt: String,
-        @RequestParam idModele: Long
+        @RequestParam idModele: Long,
+        authentication: Authentication
     ): String {
+        val utilisateur = getUtilisateurConnecte(authentication)
+
         val modele = modeleIADAO.findById(idModele)
             .orElseThrow { ResponseStatusException(HttpStatus.BAD_REQUEST, "Modèle IA introuvable") }
 
@@ -51,7 +57,8 @@ class ChatController(
                 titre = prompt.take(50),
                 dateCreation = maintenant,
                 dateDerniereModification = maintenant,
-                modeleIA = modele
+                modeleIA = modele,
+                utilisateur = utilisateur
             )
         )
 
@@ -73,20 +80,28 @@ class ChatController(
     }
 
     @GetMapping("/conversations/{id}")
-    fun afficherConversation(@PathVariable id: Long, model: Model): String {
-        val conversation = conversationDAO.findById(id)
-            .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND) }
-
-        model.addAttribute("conversations", conversationDAO.findAllByOrderByDateDerniereModificationDesc())
+    fun afficherConversation(@PathVariable id: Long, model: Model, authentication: Authentication): String {
+        val utilisateur = getUtilisateurConnecte(authentication)
+        model.addAttribute("utilisateur", utilisateur)
+        val conversation = conversationDAO.findByIdAndUtilisateur(id, utilisateur)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Conversation introuvable")
+        model.addAttribute("conversations",
+            conversationDAO.findAllByUtilisateurOrderByDateDerniereModificationDesc(utilisateur))
         model.addAttribute("conversation", conversation)
         model.addAttribute("messages", conversation.messages.sortedBy { it.dateCreation })
         return "utilisateur/chat"
     }
 
     @PostMapping("/conversations/{id}/messages")
-    fun envoyerMessage(@PathVariable id: Long, @RequestParam prompt: String): String {
-        val conversation = conversationDAO.findById(id)
-            .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND) }
+    fun envoyerMessage(
+        @PathVariable id: Long,
+        @RequestParam prompt: String,
+        authentication: Authentication
+    ): String {
+        val utilisateur = getUtilisateurConnecte(authentication)
+
+        val conversation = conversationDAO.findByIdAndUtilisateur(id, utilisateur)
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Conversation introuvable")
 
         messageDAO.save(
             Message(

@@ -13,8 +13,10 @@
 
 <body>
 <div class="app">
-    <!-- Menu latéral : nouvelle conversation + historique -->
-    <div th:replace="~{fragments/header :: header(${activePage})}"></div>
+    <!-- Menu latéral : caché sur la page de connexion -->
+    <th:block th:if="${pageConnexion != true}">
+        <div th:replace="~{fragments/header :: header(${activePage})}"></div>
+    </th:block>
 
     <!-- Contenu spécifique des pages -->
     <th:block th:replace="${content}"></th:block>

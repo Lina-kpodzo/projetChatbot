@@ -5,5 +5,6 @@ import org.ldv.projetchatbott.model.entity.Utilisateur
 import org.springframework.data.jpa.repository.JpaRepository
 
 interface ConversationDAO : JpaRepository<Conversation, Long> {
-    fun findAllByOrderByDateDerniereModificationDesc(): List<Conversation>
+    fun findAllByUtilisateurOrderByDateDerniereModificationDesc(utilisateur: Utilisateur): List<Conversation>
+    fun findByIdAndUtilisateur(id: Long, utilisateur: Utilisateur): Conversation?
 }
