@@ -84,7 +84,7 @@ class ChatController(
         val utilisateur = getUtilisateurConnecte(authentication)
         model.addAttribute("utilisateur", utilisateur)
         val conversation = conversationDAO.findByIdAndUtilisateur(id, utilisateur)
-            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Conversation introuvable")
+            ?: return "redirect:/"
         model.addAttribute("conversations",
             conversationDAO.findAllByUtilisateurOrderByDateDerniereModificationDesc(utilisateur))
         model.addAttribute("conversation", conversation)
