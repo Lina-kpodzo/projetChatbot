@@ -111,10 +111,10 @@ class DataInitializer(
             )
             utilisateurDao.save(
                 Utilisateur(
-                    prenom = "Doli",
-                    nom = "Prane",
-                    email = "doli.prane@email.com",
-                    motDePasse = passwordEncoder.encode("user123") ?: "",
+                    prenom = "Lina",
+                    nom = "Kpodzo",
+                    email = "kpodzolina@gmail.com",
+                    motDePasse = passwordEncoder.encode("lili123") ?: "",
                     role = roleUser
                 )
             )

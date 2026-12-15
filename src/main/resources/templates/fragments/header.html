@@ -35,7 +35,7 @@
             </nav>
 
             <!-- Administration : visible uniquement pour le rôle ADMIN -->
-            <div sec:authorize="hasRole('ADMIN')" class="mt-3">
+            <div sec:authorize="hasRole('ADMIN')" class="mt-2">
                 <h6 class="history-title">Administration</h6>
                 <a th:href="@{/admin/modeles-ia}" class="history-item"
                    th:classappend="${activePage == 'admin/modeles-ia'} ? 'active' : ''">
@@ -43,15 +43,16 @@
                 </a>
             </div>
 
-            <!-- Utilisateur connecté + déconnexion -->
-            <div th:if="${utilisateur != null}" class="mt-3">
-                <span th:text="${utilisateur.prenom + ' ' + utilisateur.nom}">Anonyme</span>
-                <br>
-                <small th:text="${utilisateur.role.nom}">Visiteur</small>
+            <!-- Utilisateur connecté + déconnexion (toujours visible en bas) -->
+            <div th:if="${utilisateur != null}" class="sidebar-user-box">
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name" th:text="${utilisateur.prenom + ' ' + utilisateur.nom}">Anonyme</span>
+                    <small class="sidebar-user-role" th:text="${utilisateur.role != null ? utilisateur.role.nom : 'Visiteur'}">Visiteur</small>
+                </div>
 
-                <form th:action="@{/logout}" method="post" class="mt-2">
-                    <button type="submit" class="btn btn-danger btn-sm">
-                        Déconnexion
+                <form th:action="@{/logout}" method="post" class="sidebar-logout-form">
+                    <button type="submit" class="btn btn-danger btn-sm w-100">
+                        <i class="bi bi-box-arrow-right"></i> Déconnexion
                     </button>
                 </form>
             </div>
