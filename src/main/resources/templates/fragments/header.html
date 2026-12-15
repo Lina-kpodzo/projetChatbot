@@ -43,15 +43,15 @@
                 </a>
             </div>
 
-            <!-- Utilisateur connecté + déconnexion (toujours visible en bas) -->
+            <!-- Utilisateur connecté + bouton Déconnexion toujours visible -->
             <div th:if="${utilisateur != null}" class="sidebar-user-box">
                 <div class="sidebar-user-info">
-                    <span class="sidebar-user-name" th:text="${utilisateur.prenom + ' ' + utilisateur.nom}">Anonyme</span>
-                    <small class="sidebar-user-role" th:text="${utilisateur.role != null ? utilisateur.role.nom : 'Visiteur'}">Visiteur</small>
+                    <span class="sidebar-user-name" th:text="${utilisateur.prenom + ' ' + utilisateur.nom}">Utilisateur</span>
+                    <small class="sidebar-user-role" th:text="${utilisateur.role != null ? utilisateur.role.nom : 'Membre'}">Rôle</small>
                 </div>
 
                 <form th:action="@{/logout}" method="post" class="sidebar-logout-form">
-                    <button type="submit" class="btn btn-danger btn-sm w-100">
+                    <button type="submit" class="sidebar-logout-btn">
                         <i class="bi bi-box-arrow-right"></i> Déconnexion
                     </button>
                 </form>

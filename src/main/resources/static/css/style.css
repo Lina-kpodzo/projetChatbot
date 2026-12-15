@@ -598,3 +598,498 @@
         align-items: stretch !important;
     }
 }
+/* Sidebar : bouton Déconnexion toujours visible en bas */
+.sidebar {
+    height: calc(100vh - 32px);
+    max-height: calc(100vh - 32px);
+    position: sticky;
+    top: 16px;
+    overflow: hidden;
+}
+
+.history {
+    flex: 1 1 auto;
+    min-height: 80px;
+    overflow-y: auto;
+}
+
+.sidebar-user-box {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sidebar-user-info {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    line-height: 1.25;
+}
+
+.sidebar-user-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #ffffff;
+}
+
+.sidebar-user-role {
+    font-size: 0.78rem;
+    color: rgba(221, 214, 254, 0.7);
+}
+
+.sidebar-logout-form {
+    margin: 0;
+    width: 100%;
+}
+
+.sidebar-logout-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    background: rgba(220, 38, 38, 0.25);
+    color: #fecaca;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-logout-btn:hover {
+    background: rgba(220, 38, 38, 0.45);
+    color: #ffffff;
+}
+
+/* Mise en forme centrée style ChatGPT (titre + zone de saisie regroupés au centre) */
+.chat-page {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 24px !important;
+}
+
+.chat-page > section:first-child {
+    flex: 0 0 auto !important;
+    width: 100%;
+    max-width: 760px;
+    padding: 0 0 18px 0 !important;
+    text-align: center;
+    overflow: visible !important;
+}
+
+.chat-page > section:first-child > div[th\:if] {
+    margin: 0 auto !important;
+}
+
+.chat-page .border-top {
+    flex: 0 0 auto !important;
+    width: 100%;
+    max-width: 760px;
+    border-top: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+.chat-page .border-top form {
+    width: 100%;
+}
+
+.chat-page .border-top .d-flex {
+    flex-wrap: wrap;
+    align-items: center !important;
+    justify-content: center;
+    gap: 10px !important;
+}
+
+.chat-page .border-top .flex-grow-1 {
+    flex: 1 1 100% !important;
+    width: 100%;
+}
+
+.model-select-wrapper {
+    min-width: 220px;
+}
+
+.send-button-wrapper .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    height: 44px;
+}
+
+/* Quand une conversation est ouverte (messages présents), on garde la liste au-dessus et le composer en bas */
+.chat-page:has(.message) {
+    justify-content: space-between !important;
+    padding: 0 !important;
+}
+
+.chat-page:has(.message) > section:first-child {
+    flex: 1 1 auto !important;
+    max-width: 900px;
+    padding: 24px !important;
+    text-align: left;
+    overflow-y: auto !important;
+}
+
+.chat-page:has(.message) .border-top {
+    max-width: 100%;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+    background: rgba(15, 13, 30, 0.35) !important;
+    padding: 16px 24px !important;
+}
+
+@media (max-width: 767.98px) {
+    .sidebar {
+        height: auto;
+        max-height: none;
+        position: static;
+        overflow: visible;
+    }
+}
+
+/* Plus d'espace sur l'accueil + bouton Envoyer propre */
+.chat-page {
+    padding: 32px 40px !important;
+}
+
+.chat-page > section:first-child {
+    max-width: 1040px !important;
+    padding: 0 0 24px 0 !important;
+}
+
+.chat-page > section:first-child h2 {
+    font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+    margin-bottom: 10px;
+}
+
+.chat-page > section:first-child p {
+    font-size: 1.05rem;
+    color: rgba(221, 214, 254, 0.78);
+}
+
+.chat-page .border-top {
+    max-width: 1040px !important;
+}
+
+.chat-page .border-top .flex-grow-1 {
+    flex: 1 1 100% !important;
+    width: 100%;
+}
+
+.chat-page .border-top textarea.form-control {
+    min-height: 82px;
+    padding: 16px 22px;
+    border-radius: 24px;
+    font-size: 0.98rem;
+}
+
+.model-select-wrapper {
+    min-width: 250px;
+}
+
+.chat-page .border-top select.form-select {
+    padding: 11px 20px;
+    font-size: 0.92rem;
+}
+
+.send-button-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chat-page .btn-primary,
+.send-button-wrapper .btn,
+.send-button-wrapper button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px;
+    min-width: 120px;
+    height: 44px;
+    padding: 0 22px !important;
+    border: 1px solid rgba(216, 180, 254, 0.45) !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #9333ea 0%, #8b5cf6 55%, #7e22ce 100%) !important;
+    color: #ffffff !important;
+    font-size: 0.92rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em;
+    box-shadow: 0 10px 24px rgba(139, 92, 246, 0.42) !important;
+    transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.chat-page .btn-primary:hover,
+.send-button-wrapper .btn:hover,
+.send-button-wrapper button:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 30px rgba(147, 51, 234, 0.56) !important;
+}
+
+.chat-page .btn-primary:active,
+.send-button-wrapper .btn:active,
+.send-button-wrapper button:active {
+    transform: translateY(0);
+}
+
+@media (max-width: 767.98px) {
+    .chat-page {
+        padding: 20px 16px !important;
+    }
+
+    .model-select-wrapper,
+    .send-button-wrapper,
+    .send-button-wrapper .btn,
+    .send-button-wrapper button {
+        width: 100%;
+    }
+}
+
+/* Agrandissement net de la zone d'accueil & bouton Envoyer propre */
+.chat-page > section:first-child,
+.chat-page .border-top,
+.chat-page .border-top form {
+    width: 100% !important;
+    max-width: 920px !important;
+}
+
+.chat-page .border-top .d-flex {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 14px !important;
+    width: 100% !important;
+}
+
+.chat-page .model-select-wrapper {
+    width: 100% !important;
+    max-width: 420px !important;
+}
+
+.chat-page .model-select-wrapper .form-select,
+.chat-page .border-top select.form-select {
+    width: 100% !important;
+    height: 46px !important;
+    padding: 0 20px !important;
+    border-radius: 999px !important;
+    font-size: 0.95rem !important;
+}
+
+.chat-page .border-top .flex-grow-1 {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+}
+
+.chat-page .border-top textarea.form-control {
+    width: 100% !important;
+    min-height: 115px !important;
+    padding: 16px 22px !important;
+    border-radius: 22px !important;
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+}
+
+/* Nouveau bouton Envoyer propre */
+.chat-page .send-button-wrapper {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+    margin-top: 4px;
+}
+
+.chat-page .send-button-wrapper .btn,
+.chat-page .send-button-wrapper button,
+.chat-page button[type="submit"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-width: 170px !important;
+    height: 46px !important;
+    padding: 0 28px !important;
+    border: 1px solid rgba(233, 213, 255, 0.5) !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #9333ea 0%, #8b5cf6 55%, #7e22ce 100%) !important;
+    color: #ffffff !important;
+    font-size: 0.96rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    box-shadow: 0 12px 28px rgba(139, 92, 246, 0.45) !important;
+    transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.chat-page .send-button-wrapper .btn svg,
+.chat-page .send-button-wrapper .btn i,
+.chat-page .send-button-wrapper button svg,
+.chat-page .send-button-wrapper button i {
+    display: none !important;
+}
+
+.chat-page .send-button-wrapper .btn:hover,
+.chat-page .send-button-wrapper button:hover,
+.chat-page button[type="submit"]:hover {
+    filter: brightness(1.1) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 16px 34px rgba(147, 51, 234, 0.6) !important;
+}
+
+/* Modèle IA large + zone de texte agrandie + bouton Envoyer à droite */
+.chat-page .border-top .d-flex {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: stretch !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100% !important;
+}
+
+.chat-page .model-select-wrapper {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+    width: 100% !important;
+}
+
+.chat-page .model-select-wrapper .form-select,
+.chat-page .border-top select.form-select {
+    width: 100% !important;
+    height: 52px !important;
+    padding: 0 22px !important;
+    border-radius: 999px !important;
+    font-size: 1rem !important;
+}
+
+.chat-page .border-top .flex-grow-1 {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+}
+
+.chat-page .border-top textarea.form-control {
+    width: 100% !important;
+    min-height: 130px !important;
+    height: 130px !important;
+    padding: 18px 22px !important;
+    border-radius: 22px !important;
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+}
+
+.chat-page .send-button-wrapper {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    width: auto !important;
+    flex-shrink: 0 !important;
+    margin-top: 0 !important;
+}
+
+.chat-page .send-button-wrapper .btn,
+.chat-page .send-button-wrapper button,
+.chat-page button[type="submit"] {
+    min-width: 140px !important;
+    height: 52px !important;
+    padding: 0 26px !important;
+    font-size: 0.98rem !important;
+}
+
+@media (max-width: 767.98px) {
+    .chat-page .border-top .flex-grow-1 {
+        flex: 0 0 100% !important;
+        width: 100% !important;
+    }
+
+    .chat-page .send-button-wrapper {
+        justify-content: center !important;
+        width: 100% !important;
+    }
+}
+
+/* Case modèle IA large + Zone de texte agrandie + Bouton Envoyer à droite */
+.chat-page .border-top .d-flex {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+}
+
+.chat-page .model-select-wrapper {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+    width: 100% !important;
+}
+
+.chat-page .model-select-wrapper .form-select,
+.chat-page .border-top select.form-select {
+    width: 100% !important;
+    height: 52px !important;
+    padding: 0 22px !important;
+    border-radius: 999px !important;
+    font-size: 1rem !important;
+}
+
+/* Ligne du bas : textarea à gauche + bouton à droite */
+.chat-page .border-top .flex-grow-1 {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+}
+
+.chat-page .border-top textarea.form-control {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-height: 120px !important;
+    height: 120px !important;
+    padding: 16px 22px !important;
+    border-radius: 22px !important;
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+}
+
+.chat-page .send-button-wrapper {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    margin-top: 0 !important;
+}
+
+.chat-page .send-button-wrapper .btn,
+.chat-page .send-button-wrapper button,
+.chat-page button[type="submit"] {
+    min-width: 135px !important;
+    height: 52px !important;
+    padding: 0 24px !important;
+    font-size: 0.96rem !important;
+}
+
+@media (max-width: 767.98px) {
+    .chat-page .border-top .flex-grow-1 {
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+
+    .chat-page .send-button-wrapper,
+    .chat-page .send-button-wrapper .btn,
+    .chat-page .send-button-wrapper button {
+        width: 100% !important;
+    }
+}
